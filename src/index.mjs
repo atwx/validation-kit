@@ -5,7 +5,7 @@ export { dictionary } from './i18n.mjs';
 export { LEGACY_STATES, checkCatalog, codeUrl, loadCatalog, loadSources, normalize, normalizeCode, quoteLine, sectionOf, sourceText } from './catalog.mjs';
 export { checkDomain, domainFit, domainVariants, loadDomain, requirementsByConcept, variantsOf } from './domain.mjs';
 export { bodySections, loadCollection, optionLabels, optionValues, readNode, validateCollection } from './collections.mjs';
-export { loadBehaviour, validateBehaviour } from './behaviour.mjs';
+export { changeEntries, changesByArea, loadBehaviour, validateBehaviour } from './behaviour.mjs';
 export { FLOW_ATTACHMENTS, junitToRuleTests, loadFlows, loadRuleTests, writeRuleTests } from './results.mjs';
 export { STATUSES, buildModel, buildProgress } from './model.mjs';
 export { buildHtml } from './report/html.mjs';

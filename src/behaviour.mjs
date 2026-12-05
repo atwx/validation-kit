@@ -5,6 +5,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { loadCollection, optionLabels, validateCollection } from './collections.mjs';
+import { variantsOf } from './domain.mjs';
 
 export function loadBehaviour(cfg) {
   const dir = cfg.path('behaviour');
@@ -37,7 +38,7 @@ export function loadBehaviour(cfg) {
 }
 
 /** Schema checks plus references between inventory, questions and catalogue. */
-export function validateBehaviour(cfg, behaviour, requirementIds) {
+export function validateBehaviour(cfg, behaviour, requirementIds, requirements = []) {
   const { t } = cfg;
   const b = cfg.behaviour;
   const f = b.fields;
@@ -60,7 +61,7 @@ export function validateBehaviour(cfg, behaviour, requirementIds) {
       if (!inventoryIds.has(ref)) errors.push(`${path.relative(cfg.root, q.file)}: ${t.checkUnknownInventory(ref)}`);
     }
   }
-  for (const e of changeEntries(cfg, behaviour)) {
+  for (const e of changeEntries(cfg, behaviour, requirements)) {
     if (!e.sections[b.sections.change]) errors.push(`${path.relative(cfg.root, e.file)}: ${t.checkChangeMissing(b.sections.change)}`);
   }
   const covered = new Set(behaviour.inventory.entries.map((e) => e.fm[f.ref]));
@@ -68,11 +69,17 @@ export function validateBehaviour(cfg, behaviour, requirementIds) {
   return errors;
 }
 
-/** Inventory entries listed under "What has changed" (behaviour.changes.targets). */
-export function changeEntries(cfg, behaviour) {
-  const targets = cfg.behaviour.changes?.targets ?? [];
+/**
+ * Inventory entries listed under "What has changed" (behaviour.changes.targets),
+ * with behaviour.changes.variant only those of requirements of that variant.
+ */
+export function changeEntries(cfg, behaviour, requirements = []) {
+  const { targets = [], variant } = cfg.behaviour.changes ?? {};
   if (!behaviour || !targets.length) return [];
-  return behaviour.inventory.entries.filter((e) => targets.includes(e.fm[cfg.behaviour.fields.target]));
+  const f = cfg.behaviour.fields;
+  const byId = new Map(requirements.map((r) => [r.id, r]));
+  return behaviour.inventory.entries.filter((e) => targets.includes(e.fm[f.target])
+    && (!variant || !byId.has(e.fm[f.ref]) || variantsOf(cfg, byId.get(e.fm[f.ref])).includes(variant)));
 }
 
 /**
@@ -81,7 +88,7 @@ export function changeEntries(cfg, behaviour) {
  */
 export function changesByArea(cfg, behaviour, areas) {
   const f = cfg.behaviour.fields;
-  const entries = changeEntries(cfg, behaviour);
+  const entries = changeEntries(cfg, behaviour, areas.flatMap((a) => a.requirements));
   if (!entries.length) return null;
   const byRef = new Map(entries.map((e) => [e.fm[f.ref], e]));
   const groups = areas.map((a) => ({

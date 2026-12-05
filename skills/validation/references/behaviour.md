@@ -86,7 +86,10 @@ Write the section for its readers, not for developers: two or three sentences
 on what was before, what is now and why, in the words of the user interface;
 no class names, commits or requirement ids. `highlight: true` in an entry's
 frontmatter puts it in the short list on top ("The most important changes").
-The requirement page shows the section above the assessment.
+The requirement page shows the section above the assessment. In a project
+with several domain variants, `changes.variant: 'glasmacher'` lists only the
+requirements of that variant (the readers of one variant do not need the
+changes for another).
 
 ## Different field or section names
 
