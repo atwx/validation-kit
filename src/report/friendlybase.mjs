@@ -443,7 +443,7 @@ _${targetLabel(entry)}_ · ${reqLink(req.id)}`;
 # ${t.navChanges}
 
 ${texts.changesIntro ? stripHtml(texts.changesIntro) : t.changesIntro(changes.count)}
-${changes.highlights.length ? `\n## ${t.highlights}\n\n${changes.highlights.map(({ req, entry }) => `- **${req.title}**: ${String(entry.sections[b.sections.change]).replace(/\s*\n\s*/g, ' ')} (${reqLink(req.id)})`).join('\n')}\n` : ''}
+${changes.highlights.length ? `\n## ${t.highlights}\n\n${changes.highlights.map(({ req, entry }) => `- ${String(entry.sections[b.sections.change]).replace(/\s*\n\s*/g, ' ')} (${reqLink(req.id)})`).join('\n')}\n` : ''}
 ${changes.groups.map((g) => `## ${g.area}\n\n${g.items.map(item).join('\n\n')}`).join('\n\n')}
 `);
   }
