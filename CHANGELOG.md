@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.2 – 2026-12-05
+
+- "The most important changes" show the text of the change with a link to its requirement, without the requirement's title (which often names the old behaviour).
+
 ## 0.5.1 – 2026-12-05
 
 - "What has changed" for one domain variant: `behaviour.changes.variant` lists (and requires the section for) only the requirements of that variant.

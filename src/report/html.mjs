@@ -503,7 +503,7 @@ ${texts[`target_${optValue(o)}`] ? `<p>${texts[`target_${optValue(o)}`]}</p>` : 
 <h1>${esc(t.navChanges)}</h1>
 <p class="lead">${texts.changesIntro ?? esc(t.changesIntro(changes.count))}</p>
 ${changes.highlights.length ? `<h2>${esc(t.highlights)}</h2>
-<ul>${changes.highlights.map(({ req, entry }) => `<li><strong>${esc(req.title)}</strong>: ${md(entry.sections[b.sections.change])}</li>`).join('')}</ul>` : ''}
+<ul>${changes.highlights.map(({ req, entry }) => `<li>${md(entry.sections[b.sections.change])} ${reqLink(req.id, '')}</li>`).join('')}</ul>` : ''}
 ${changes.groups.map((g) => `<h2>${esc(g.area)}</h2>
 ${g.items.map(({ req, entry }) => `<h3>${esc(req.title)}</h3>
 ${md(entry.sections[b.sections.change])}
