@@ -10,6 +10,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import yaml from 'js-yaml';
+import { changesByArea } from '../behaviour.mjs';
 import { sectionOf } from '../catalog.mjs';
 import { kebab, listFiles, makeDateFormatter, slug } from '../util.mjs';
 
@@ -79,7 +80,8 @@ export function buildFriendlyBase(model, outDir = model.cfg.path('friendlybase')
 
   const spaceId = cfg.friendlybase.spaceId ?? slug(cfg.title);
   const spaceTitle = cfg.friendlybase.spaceTitle ?? cfg.title;
-  const collections = [n.requirements, n.flows, n.deviations, ...(rules.length ? [n.rules] : []), ...(proposals.length ? [n.proposals] : []), n.sources, n.traceability];
+  const changes = changesByArea(cfg, behaviour, areas);
+  const collections = [...(changes ? [n.changes] : []), n.requirements, n.flows, n.deviations, ...(rules.length ? [n.rules] : []), ...(proposals.length ? [n.proposals] : []), n.sources, n.traceability];
   writeYaml('space.yml', { spec: 0.4, id: spaceId, title: spaceTitle, type: 'concept' });
   writeYaml('_order.yml', collections);
 
@@ -112,7 +114,7 @@ ${proposals.length ? `| ${t.proposals} | ${proposals.length} |\n` : ''}
 ${progress ? `
 > [!counts|${n.buildProp}] ${t.buildState}
 > [[${n.requirements}]]
-` : ''}${texts.intro ? `\n> [!note] ${t.howToRead}\n${quote(stripHtml(texts.intro))}\n` : ''}
+` : ''}${changes ? `\n> [!tip] ${link(n.changes, t.navChanges)}\n> ${t.changesIntro(changes.count)}\n` : ''}${texts.intro ? `\n> [!note] ${t.howToRead}\n${quote(stripHtml(texts.intro))}\n` : ''}
 ## ${t.areas}
 
 ${table([t.area, t.requirements, t.status.passed, ...(rules.length ? [t.status.unit] : []), t.status.deviation, t.status.untested, ...(hasLegacy ? [t.legacyNotMetShort] : [])], areas.map((a) => {
@@ -196,6 +198,7 @@ ${texts.requirementsIntro ?? t.requirementsIntro(requirements.length)}
     const newSystem = inv ? `## ${t.newSystem}: ${behaviour.labels[f.target]?.[inv.fm[f.target]] ?? inv.fm[f.target]}
 ${inv.fm[f.build] ? `\n${t.buildState}: ${behaviour.labels[f.build]?.[inv.fm[f.build]] ?? inv.fm[f.build]}\n` : ''}${linkedProposals.map((q) => `\n${t.proposal}: ${link(qNode(q), q.fm.title)}`).join('')}
 
+${inv.sections[b.sections.change] ? `> [!tip] ${t.change}\n${quote(inv.sections[b.sections.change])}\n` : ''}
 ${inv.sections[b.sections.assessment] ?? ''}
 ${inv.sections[b.sections.implementation] ? `\n> [!info] ${t.implementation}\n${quote(inv.sections[b.sections.implementation])}\n` : ''}` : '';
 
@@ -424,6 +427,24 @@ ${Object.values(sources).map((d) => `- ${link(sourceNode(d), `${d.id}: ${d.title
 ${doc.file ? `${t.file} \`${doc.file}\`${doc.revision ? `, ${t.revision} ${doc.revision}` : ''}. ` : ''}${doc.url ?? ''}
 
 ${rows.length ? table([t.section, t.sectionHeader, t.coverageHeader], rows) : ''}
+`);
+  }
+
+  // ------------------------------------------------------------ what has changed
+
+  if (changes) {
+    const targetLabel = (e) => behaviour.labels[f.target]?.[e.fm[f.target]] ?? e.fm[f.target];
+    const item = ({ req, entry }) => `### ${req.title}
+
+${entry.sections[b.sections.change]}
+
+_${targetLabel(entry)}_ · ${reqLink(req.id)}`;
+    write(`${n.changes}.md`, { id: n.changes, title: t.navChanges }, `
+# ${t.navChanges}
+
+${texts.changesIntro ? stripHtml(texts.changesIntro) : t.changesIntro(changes.count)}
+${changes.highlights.length ? `\n## ${t.highlights}\n\n${changes.highlights.map(({ req, entry }) => `- **${req.title}**: ${String(entry.sections[b.sections.change]).replace(/\s*\n\s*/g, ' ')} (${reqLink(req.id)})`).join('\n')}\n` : ''}
+${changes.groups.map((g) => `## ${g.area}\n\n${g.items.map(item).join('\n\n')}`).join('\n\n')}
 `);
   }
 

@@ -60,7 +60,34 @@ export function validateBehaviour(cfg, behaviour, requirementIds) {
       if (!inventoryIds.has(ref)) errors.push(`${path.relative(cfg.root, q.file)}: ${t.checkUnknownInventory(ref)}`);
     }
   }
+  for (const e of changeEntries(cfg, behaviour)) {
+    if (!e.sections[b.sections.change]) errors.push(`${path.relative(cfg.root, e.file)}: ${t.checkChangeMissing(b.sections.change)}`);
+  }
   const covered = new Set(behaviour.inventory.entries.map((e) => e.fm[f.ref]));
   for (const id of requirementIds) if (!covered.has(id)) errors.push(t.checkInventoryMissing(id));
   return errors;
+}
+
+/** Inventory entries listed under "What has changed" (behaviour.changes.targets). */
+export function changeEntries(cfg, behaviour) {
+  const targets = cfg.behaviour.changes?.targets ?? [];
+  if (!behaviour || !targets.length) return [];
+  return behaviour.inventory.entries.filter((e) => targets.includes(e.fm[cfg.behaviour.fields.target]));
+}
+
+/**
+ * The entries of "What has changed" by area of their requirement (in the
+ * order of the areas, entries in catalogue order), plus the highlights.
+ */
+export function changesByArea(cfg, behaviour, areas) {
+  const f = cfg.behaviour.fields;
+  const entries = changeEntries(cfg, behaviour);
+  if (!entries.length) return null;
+  const byRef = new Map(entries.map((e) => [e.fm[f.ref], e]));
+  const groups = areas.map((a) => ({
+    area: a.area,
+    items: a.requirements.filter((r) => byRef.has(r.id)).map((r) => ({ req: r, entry: byRef.get(r.id) })),
+  })).filter((g) => g.items.length);
+  const highlights = groups.flatMap((g) => g.items).filter((x) => x.entry.fm[f.highlight] === true);
+  return { groups, highlights, count: entries.length };
 }

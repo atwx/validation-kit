@@ -5,6 +5,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { changesByArea } from '../behaviour.mjs';
 import { sectionOf } from '../catalog.mjs';
 import { domainVariants, variantsOf } from '../domain.mjs';
 import { esc, listFiles, makeDateFormatter, miniMarkdown as md, sha256, slug } from '../util.mjs';
@@ -62,6 +63,7 @@ export function buildHtml(model, outDir = model.cfg.path('html')) {
   const stepRef = (flow, step) => (flow.plain ? `${flowName(flow)} ${step.nr}` : step.nr);
 
   const firstSource = Object.values(sources)[0];
+  const changes = changesByArea(cfg, behaviour, areas);
   const layout = ({ title, depth, body, active }) => {
     const nav = [
       ['index.html', t.navOverview, 'index'],
@@ -70,6 +72,7 @@ export function buildHtml(model, outDir = model.cfg.path('html')) {
       ...(rules.length ? [['tests/rules.html', t.ruleTests, 'rules']] : []),
       ...(domain ? [['domain.html', t.navDomain, 'domain']] : []),
       ...(behaviour ? [['behaviour.html', t.navBehaviour, 'behaviour']] : []),
+      ...(changes ? [['changes.html', t.navChanges, 'changes']] : []),
     ].map(([href, label, key]) => `<a href="${depth}${href}" class="${active === key ? 'active' : ''}">${esc(label)}</a>`).join('');
     return `<!doctype html>
 <html lang="${esc(cfg.language)}">
@@ -269,6 +272,7 @@ ${deviations.length ? `<table class="list">
   <table class="kv"><tr><th>${esc(t.target)}</th><td>${targetPill(id)}</td></tr>
   ${e.fm[f.build] ? `<tr><th>${esc(t.buildState)}</th><td>${esc(behaviour.labels[f.build]?.[e.fm[f.build]] ?? e.fm[f.build])}</td></tr>` : ''}
   ${qs.length ? `<tr><th>${esc(t.questions)}</th><td>${qs.map((q) => `${questionLink(q, '../')} ${esc(q.fm.title)} (${esc(behaviour.labels[f.state]?.[q.fm[f.state]] ?? q.fm[f.state])})`).join('<br>')}</td></tr>` : ''}</table>
+  ${e.sections[b.sections.change] ? `<div class="note"><strong>${esc(t.change)}:</strong> ${md(e.sections[b.sections.change])}</div>` : ''}
   ${md(e.sections[b.sections.assessment])}
   ${e.sections[b.sections.implementation] ? `<div class="note">${md(e.sections[b.sections.implementation])}</div>` : ''}
   ${targetRules.length ? `<h3>${esc(t.targetRuleTests)}</h3><ul>${targetRules.map((x) => `<li><a href="../tests/rules.html#${slug(x.nr)}">${esc(x.nr)}</a> ${esc(x.title)} ${x.fulfilled ? pill('passed') : `<span class="pill pill-deviation">${esc(t.failed)}</span> ${esc(x.deviation)}`}</li>`).join('')}</ul>` : ''}
@@ -487,6 +491,23 @@ ${texts[`target_${optValue(o)}`] ? `<p>${texts[`target_${optValue(o)}`]}</p>` : 
 <table class="list">${head}<tbody>${list(optValue(o))}</tbody></table>`).join('\n')}
 
 <p class="small muted">${esc(t.behaviourSource)}: <code>${esc(path.relative(cfg.root, behaviour.dir))}</code></p>`,
+    }));
+  }
+
+  // ------------------------------------------------------------ what has changed
+
+  if (changes) {
+    const targetLabel = (e) => behaviour.labels[f.target]?.[e.fm[f.target]] ?? e.fm[f.target];
+    write('changes.html', layout({
+      title: t.navChanges, depth: '', active: 'changes', body: `
+<h1>${esc(t.navChanges)}</h1>
+<p class="lead">${texts.changesIntro ?? esc(t.changesIntro(changes.count))}</p>
+${changes.highlights.length ? `<h2>${esc(t.highlights)}</h2>
+<ul>${changes.highlights.map(({ req, entry }) => `<li><strong>${esc(req.title)}</strong>: ${md(entry.sections[b.sections.change])}</li>`).join('')}</ul>` : ''}
+${changes.groups.map((g) => `<h2>${esc(g.area)}</h2>
+${g.items.map(({ req, entry }) => `<h3>${esc(req.title)}</h3>
+${md(entry.sections[b.sections.change])}
+<p class="small muted">${targetPill(req.id)} ${reqLink(req.id, '')}</p>`).join('\n')}`).join('\n')}`,
     }));
   }
 

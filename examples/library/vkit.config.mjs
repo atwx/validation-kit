@@ -10,6 +10,8 @@ export default {
   domain: {
     variants: [{ id: 'city', title: 'City library' }, { id: 'campus', title: 'Campus library' }],
   },
+  // Fixes and additions are listed for the staff under "What has changed"
+  behaviour: { changes: { targets: ['fix', 'add'] } },
   numbering: { flowDeviation: 'D-F-', ruleDeviation: 'D-R-' },
   texts: {
     intro: 'The rebuild keeps the behaviour of the legacy system unless it is obviously wrong. Where an acceptance criterion asks for more, the change is proposed to the client instead of being built right away.',
