@@ -45,8 +45,8 @@ export const DEFAULTS = {
   behaviour: {
     inventory: 'inventory',
     questions: 'questions',
-    fields: { ref: 'ref', target: 'target', build: 'build', questions: 'questions', state: 'state', requirements: 'requirements' },
-    sections: { assessment: 'Assessment', implementation: 'Implementation', question: 'Question', background: 'Background', interim: 'Until clarified', decision: 'Internal decision', answer: 'Answer' },
+    fields: { ref: 'ref', target: 'target', build: 'build', questions: 'questions', state: 'state', requirements: 'requirements', highlight: 'highlight' },
+    sections: { assessment: 'Assessment', implementation: 'Implementation', question: 'Question', background: 'Background', interim: 'Until clarified', decision: 'Internal decision', answer: 'Answer', change: 'Change' },
     // Target that keeps the legacy behaviour (not listed separately in the report)
     keepTarget: 'keep',
     // Target that needs at least one linked question
@@ -57,6 +57,11 @@ export const DEFAULTS = {
     // done or partly done, and entries left out of the share (by build value,
     // e.g. solved outside the system, or by target, e.g. dropped).
     progress: { done: ['as_target'], partial: ['partial'], exclude: [], excludeTargets: [] },
+    // "What has changed" for the people using the system: entries with these
+    // targets need a section `sections.change` (plain words, no code) and are
+    // listed on a page of their own by area; `highlight: true` in an entry puts
+    // it in the short list on top. Empty: no such page.
+    changes: { targets: [] },
   },
   // Requirement levels (optional), e.g. [{ id: 'business', title: 'Business' },
   // { id: 'ui', title: 'Operating structure' }]. A requirements file names its

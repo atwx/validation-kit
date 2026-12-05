@@ -67,6 +67,27 @@ behaviour: {
 If none of the `done` values is an option of the schema (own value names such as
 `wie_ziel`), the reports show the counts without a share until `done` is set.
 
+## What has changed
+
+For the people who use the system, the report can list everything that works
+differently from the legacy system on a page of its own ("What has changed",
+FriendlyBase page `changes`), by area, each point linked to its requirement.
+Name the targets to list; every entry with one of them then needs a section
+`## Change` (`behaviour.sections.change`), which `vkit check` enforces:
+
+```js
+behaviour: {
+  sections: { change: 'Was sich ändert' },
+  changes: { targets: ['adapt', 'fix', 'add', 'change', 'drop'] },
+},
+```
+
+Write the section for its readers, not for developers: two or three sentences
+on what was before, what is now and why, in the words of the user interface;
+no class names, commits or requirement ids. `highlight: true` in an entry's
+frontmatter puts it in the short list on top ("The most important changes").
+The requirement page shows the section above the assessment.
+
 ## Different field or section names
 
 A German project can name fields and sections differently; map them in

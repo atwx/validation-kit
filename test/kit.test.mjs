@@ -162,6 +162,31 @@ test('FriendlyBase package: stable entry ids and relations', async () => {
   assert.ok(fs.existsSync(path.join(out, 'rule-tests/rule-app-tests-extensiontest-reserved-medium-cannot-be-extended-ln-002.md')));
 });
 
+test('What has changed: entries by area, highlights, section required', async () => {
+  const cfg = await loadConfig(EXAMPLE);
+  const model = buildModel(cfg);
+  const html = tmp();
+  buildHtml(model, html);
+  const page = fs.readFileSync(path.join(html, 'changes.html'), 'utf8');
+  assert.match(page, /The most important changes/);
+  assert.match(page, /typing the member&#39;s name|typing the member's name/);
+  assert.match(page, /reserved the medium/);
+  const fb = tmp();
+  buildFriendlyBase(model, fb);
+  const md = fs.readFileSync(path.join(fb, 'changes.md'), 'utf8');
+  assert.match(md, /^## The most important changes$/m);
+  assert.match(md, /\[\[req-ln-002\|LN-002\]\]/);
+  assert.match(fs.readFileSync(path.join(fb, '_order.yml'), 'utf8'), /^- changes$/m);
+  assert.match(fs.readFileSync(path.join(fb, 'requirements/req-ln-002.md'), 'utf8'), /> \[!tip\] What changes/);
+
+  // Without the section the check complains
+  const b = loadBehaviour(cfg);
+  delete b.inventory.byId['inv-ln-002'].sections.Change;
+  const errors = validateBehaviour(cfg, b, new Set(['LN-001', 'LN-002', 'LN-003', 'AC-001', 'AC-002', 'AC-003']));
+  assert.equal(errors.length, 1);
+  assert.match(errors[0], /inv-ln-002\.md: section "Change" missing/);
+});
+
 test('German labels', async () => {
   const cfg = resolveConfig(EXAMPLE, { language: 'de' });
   assert.equal(cfg.t.status.untested, 'ungetestet');

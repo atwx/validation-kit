@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.0 – 2026-12-05
+
+- "What has changed": with `behaviour.changes.targets` the HTML report (`changes.html`) and the FriendlyBase package (page `changes`, first in the space) list the inventory entries with these targets by area, each with its section `## Change` (`behaviour.sections.change`) for the people using the system and a link to its requirement; entries with `highlight: true` also form a short list on top. The requirement page shows the section as "What changes".
+- `vkit check` reports entries with one of these targets but without the section.
+
 ## 0.4.1 – 2026-11-13
 
 - Levels: a level without requirements of a variant gets no row.
