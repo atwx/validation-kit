@@ -60,8 +60,9 @@ export const DEFAULTS = {
     // "What has changed" for the people using the system: entries with these
     // targets need a section `sections.change` (plain words, no code) and are
     // listed on a page of their own by area; `highlight: true` in an entry puts
-    // it in the short list on top. Empty: no such page.
-    changes: { targets: [] },
+    // it in the short list on top. Empty: no such page. With `variant` (a
+    // domain variant) only the requirements of that variant are listed.
+    changes: { targets: [], variant: undefined },
   },
   // Requirement levels (optional), e.g. [{ id: 'business', title: 'Business' },
   // { id: 'ui', title: 'Operating structure' }]. A requirements file names its

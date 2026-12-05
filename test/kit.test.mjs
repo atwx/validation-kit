@@ -7,7 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   buildFriendlyBase, buildHtml, buildModel, checkCatalog, checkDomain, domainFit, junitToRuleTests, loadBehaviour, loadCatalog,
-  loadConfig, loadDomain, normalize, resolveConfig, validateBehaviour,
+  loadConfig, loadDomain, normalize, resolveConfig, validateBehaviour, changeEntries,
 } from '../src/index.mjs';
 
 const EXAMPLE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../examples/library');
@@ -185,6 +185,11 @@ test('What has changed: entries by area, highlights, section required', async ()
   const errors = validateBehaviour(cfg, b, new Set(['LN-001', 'LN-002', 'LN-003', 'AC-001', 'AC-002', 'AC-003']));
   assert.equal(errors.length, 1);
   assert.match(errors[0], /inv-ln-002\.md: section "Change" missing/);
+
+  // Only the requirements of one variant
+  const campus = resolveConfig(EXAMPLE, { behaviour: { changes: { targets: ['fix', 'add'], variant: 'campus' } }, domain: { variants: ['city', 'campus'] } });
+  const reqs = [{ id: 'LN-002', variants: ['city'] }, { id: 'AC-003' }];
+  assert.deepEqual(changeEntries(campus, b, reqs).map((e) => e.fm.ref), ['AC-003']);
 });
 
 test('German labels', async () => {

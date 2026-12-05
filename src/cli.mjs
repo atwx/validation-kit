@@ -112,7 +112,7 @@ function check(cfg) {
   console.log(summary);
   const behaviour = loadBehaviour(cfg);
   if (behaviour) {
-    errors.push(...validateBehaviour(cfg, behaviour, new Set(catalog.requirements.map((r) => r.id))));
+    errors.push(...validateBehaviour(cfg, behaviour, new Set(catalog.requirements.map((r) => r.id)), catalog.requirements));
     const f = cfg.behaviour.fields;
     const by = behaviour.inventory.entries.reduce((m, e) => ({ ...m, [e.fm[f.target]]: (m[e.fm[f.target]] ?? 0) + 1 }), {});
     console.log(t.behaviourSummary(Object.entries(by).map(([k, v]) => `${v} ${k}`).join(', '), behaviour.questions.entries.length));
