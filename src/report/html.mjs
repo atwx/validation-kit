@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { changesByArea } from '../behaviour.mjs';
+import { loadPages } from '../collections.mjs';
 import { sectionOf } from '../catalog.mjs';
 import { domainVariants, variantsOf } from '../domain.mjs';
 import { esc, listFiles, makeDateFormatter, miniMarkdown as md, sha256, slug } from '../util.mjs';
@@ -64,6 +65,7 @@ export function buildHtml(model, outDir = model.cfg.path('html')) {
 
   const firstSource = Object.values(sources)[0];
   const changes = changesByArea(cfg, behaviour, areas);
+  const pages = loadPages(cfg.path('pages'));
   const layout = ({ title, depth, body, active }) => {
     const nav = [
       ['index.html', t.navOverview, 'index'],
@@ -73,6 +75,7 @@ export function buildHtml(model, outDir = model.cfg.path('html')) {
       ...(domain ? [['domain.html', t.navDomain, 'domain']] : []),
       ...(behaviour ? [['behaviour.html', t.navBehaviour, 'behaviour']] : []),
       ...(changes ? [['changes.html', t.navChanges, 'changes']] : []),
+      ...pages.map((p) => [`${slug(p.fm.id)}.html`, p.fm.title, `page-${p.fm.id}`]),
     ].map(([href, label, key]) => `<a href="${depth}${href}" class="${active === key ? 'active' : ''}">${esc(label)}</a>`).join('');
     return `<!doctype html>
 <html lang="${esc(cfg.language)}">
@@ -508,6 +511,16 @@ ${changes.groups.map((g) => `<h2>${esc(g.area)}</h2>
 ${g.items.map(({ req, entry }) => `<h3>${esc(req.title)}</h3>
 ${md(entry.sections[b.sections.change])}
 <p class="small muted">${targetPill(req.id)} ${reqLink(req.id, '')}</p>`).join('\n')}`).join('\n')}`,
+    }));
+  }
+
+  // ------------------------------------------------------------ own pages
+
+  const idLinks = new RegExp(`\\b(${cfg.idPattern})\\b`, 'g');
+  for (const page of pages) {
+    write(`${slug(page.fm.id)}.html`, layout({
+      title: page.fm.title, depth: '', active: `page-${page.fm.id}`,
+      body: md(page.body, { link: (h) => h.replace(idLinks, (m) => (byId[m] ? reqLink(m, '') : m)) }),
     }));
   }
 

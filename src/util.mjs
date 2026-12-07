@@ -51,11 +51,21 @@ export function naturalCompare(a, b) {
 }
 
 /** Minimal Markdown for short texts: paragraphs, bullet lists, `code`. */
-export function miniMarkdown(text) {
-  const inline = (t) => esc(t).replace(/`([^`]+)`/g, '<code>$1</code>');
-  return String(text ?? '').split(/\n{2,}/).map((block) => {
+export function miniMarkdown(text, { link } = {}) {
+  // Inline: code, bold, links; `link` turns other text (e.g. requirement ids) into HTML
+  const inline = (t) => {
+    let out = esc(t).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+      .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2">$1</a>');
+    return link ? link(out) : out;
+  };
+  return String(text ?? '').trim().split(/\n{2,}/).map((raw) => {
+    const block = raw.trim();
     const lines = block.split('\n');
+    const h = block.match(/^(#{1,4}) (.+)$/);
+    if (h && lines.length === 1) return `<h${h[1].length}>${inline(h[2])}</h${h[1].length}>`;
     if (lines.every((l) => /^- /.test(l))) return `<ul>${lines.map((l) => `<li>${inline(l.slice(2))}</li>`).join('')}</ul>`;
+    if (lines.every((l) => /^\d+\. /.test(l))) return `<ol>${lines.map((l) => `<li>${inline(l.replace(/^\d+\. /, ''))}</li>`).join('')}</ol>`;
+    if (lines.every((l) => /^> ?/.test(l))) return `<div class="note">${inline(lines.map((l) => l.replace(/^> ?/, '')).join(' '))}</div>`;
     return `<p>${inline(block.replace(/\n/g, ' '))}</p>`;
   }).join('');
 }

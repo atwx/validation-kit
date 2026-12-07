@@ -16,6 +16,7 @@ legacy system.
   (keep, fix, add, open question, ordered change) and questions for the client.
 - **Tests**: Playwright flow tests in protocol form (step, procedure, expected and
   actual result, screenshots), rule tests from any runner via JUnit XML.
+- **Own pages** (optional): Markdown files in `pages/` (frontmatter `id`, `title`), e.g. a plan for later phases; requirement ids in them become links.
 - **Report**: static HTML with traceability matrix and checksums, or a
   [FriendlyBase](https://friendlybase.eu) package in which the client comments
   on and confirms each requirement.

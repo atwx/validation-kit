@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.0 – 2026-12-07
+
+- Own pages: Markdown files in `paths.pages` (default `pages/`, frontmatter `id` and `title`) become pages of the FriendlyBase package (after "What has changed") and of the HTML report (in the navigation); requirement ids in them are linked. `vkit check` requires id and title.
+- HTML: the small Markdown of the report also knows headings, bold, links, numbered lists and quotes (`> `).
+
 ## 0.5.2 – 2026-12-05
 
 - "The most important changes" show the text of the change with a link to its requirement, without the requirement's title (which often names the old behaviour).

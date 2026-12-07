@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { loadConfig } from './config.mjs';
 import { checkCatalog, loadCatalog, loadSources } from './catalog.mjs';
 import { loadBehaviour, validateBehaviour } from './behaviour.mjs';
+import { loadPages } from './collections.mjs';
 import { checkDomain, domainFit, loadDomain } from './domain.mjs';
 import { junitToRuleTests, writeRuleTests } from './results.mjs';
 import { buildModel } from './model.mjs';
@@ -116,6 +117,9 @@ function check(cfg) {
     const f = cfg.behaviour.fields;
     const by = behaviour.inventory.entries.reduce((m, e) => ({ ...m, [e.fm[f.target]]: (m[e.fm[f.target]] ?? 0) + 1 }), {});
     console.log(t.behaviourSummary(Object.entries(by).map(([k, v]) => `${v} ${k}`).join(', '), behaviour.questions.entries.length));
+  }
+  for (const page of loadPages(cfg.path('pages'))) {
+    for (const key of ['id', 'title']) if (!page.fm[key]) errors.push(`${path.relative(cfg.root, page.file)}: ${t.checkMissingField(key)}`);
   }
   const domain = loadDomain(cfg);
   const d = checkDomain(cfg, domain, catalog.requirements);

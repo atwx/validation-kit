@@ -11,6 +11,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import yaml from 'js-yaml';
 import { changesByArea } from '../behaviour.mjs';
+import { loadPages } from '../collections.mjs';
 import { sectionOf } from '../catalog.mjs';
 import { kebab, listFiles, makeDateFormatter, slug } from '../util.mjs';
 
@@ -81,7 +82,8 @@ export function buildFriendlyBase(model, outDir = model.cfg.path('friendlybase')
   const spaceId = cfg.friendlybase.spaceId ?? slug(cfg.title);
   const spaceTitle = cfg.friendlybase.spaceTitle ?? cfg.title;
   const changes = changesByArea(cfg, behaviour, areas);
-  const collections = [...(changes ? [n.changes] : []), n.requirements, n.flows, n.deviations, ...(rules.length ? [n.rules] : []), ...(proposals.length ? [n.proposals] : []), n.sources, n.traceability];
+  const pages = loadPages(cfg.path('pages'));
+  const collections = [...(changes ? [n.changes] : []), ...pages.map((p) => p.fm.id), n.requirements, n.flows, n.deviations, ...(rules.length ? [n.rules] : []), ...(proposals.length ? [n.proposals] : []), n.sources, n.traceability];
   writeYaml('space.yml', { spec: 0.4, id: spaceId, title: spaceTitle, type: 'concept' });
   writeYaml('_order.yml', collections);
 
@@ -446,6 +448,13 @@ ${texts.changesIntro ? stripHtml(texts.changesIntro) : t.changesIntro(changes.co
 ${changes.highlights.length ? `\n## ${t.highlights}\n\n${changes.highlights.map(({ req, entry }) => `- ${String(entry.sections[b.sections.change]).replace(/\s*\n\s*/g, ' ')} (${reqLink(req.id)})`).join('\n')}\n` : ''}
 ${changes.groups.map((g) => `## ${g.area}\n\n${g.items.map(item).join('\n\n')}`).join('\n\n')}
 `);
+  }
+
+  // ------------------------------------------------------------ own pages
+
+  const idLinks = new RegExp(`\\b(${cfg.idPattern})\\b`, 'g');
+  for (const page of pages) {
+    write(`${page.fm.id}.md`, { id: page.fm.id, title: page.fm.title }, page.body.replace(idLinks, (m) => (byId[m] ? reqLink(m) : m)));
   }
 
   // ------------------------------------------------------------ traceability

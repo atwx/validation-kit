@@ -64,3 +64,9 @@ export function validateCollection(coll, { t, root, ids = new Set() }) {
   }
   return errors;
 }
+
+/** Own pages of the report (paths.pages): Markdown files with frontmatter id and title. */
+export function loadPages(dir) {
+  if (!fs.existsSync(dir)) return [];
+  return fs.readdirSync(dir).filter((f) => f.endsWith('.md')).sort().map((f) => readNode(path.join(dir, f)));
+}

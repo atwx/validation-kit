@@ -26,6 +26,9 @@ export const DEFAULTS = {
     domain: 'domain',
     html: 'report-out',
     friendlybase: 'report-fb',
+    // Own pages (Markdown with frontmatter id and title), e.g. a plan or
+    // notes for the client; requirement ids in them become links
+    pages: 'pages',
   },
   // Allowed risk values, highest first
   risks: ['high', 'medium', 'low'],
