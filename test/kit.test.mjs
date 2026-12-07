@@ -192,6 +192,24 @@ test('What has changed: entries by area, highlights, section required', async ()
   assert.deepEqual(changeEntries(campus, b, reqs).map((e) => e.fm.ref), ['AC-003']);
 });
 
+test('Own pages: in the FriendlyBase package and the HTML report, requirement ids linked', async () => {
+  const model = buildModel(await loadConfig(EXAMPLE));
+  const fb = tmp();
+  buildFriendlyBase(model, fb);
+  const page = fs.readFileSync(path.join(fb, 'next-steps.md'), 'utf8');
+  assert.match(page, /^id: next-steps$/m);
+  assert.match(page, /\[\[req-ln-002\|LN-002\]\]/);
+  assert.match(fs.readFileSync(path.join(fb, '_order.yml'), 'utf8'), /^- next-steps$/m);
+  const html = tmp();
+  buildHtml(model, html);
+  const out = fs.readFileSync(path.join(html, 'next-steps.html'), 'utf8');
+  assert.match(out, /<h1>Next steps<\/h1>/);
+  assert.match(out, /<strong>online reservation<\/strong>/);
+  assert.match(out, /<ol><li>Members reserve/);
+  assert.match(out, /href="requirements\/ln-002\.html"/);
+  assert.match(out, /<div class="note">Not planned/);
+});
+
 test('German labels', async () => {
   const cfg = resolveConfig(EXAMPLE, { language: 'de' });
   assert.equal(cfg.t.status.untested, 'ungetestet');
