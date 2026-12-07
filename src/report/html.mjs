@@ -499,13 +499,17 @@ ${texts[`target_${optValue(o)}`] ? `<p>${texts[`target_${optValue(o)}`]}</p>` : 
 
   // ------------------------------------------------------------ what has changed
 
+  // Requirement ids in hand-written Markdown become links
+  const idLinks = new RegExp(`\\b(${cfg.idPattern})\\b`, 'g');
+
   if (changes) {
     const targetLabel = (e) => behaviour.labels[f.target]?.[e.fm[f.target]] ?? e.fm[f.target];
     write('changes.html', layout({
       title: t.navChanges, depth: '', active: 'changes', body: `
 <h1>${esc(t.navChanges)}</h1>
 <p class="lead">${texts.changesIntro ?? esc(t.changesIntro(changes.count))}</p>
-${changes.highlights.length ? `<h2>${esc(t.highlights)}</h2>
+${changes.summary ? `<h2>${esc(t.highlights)}</h2>
+${md(changes.summary, { link: (h) => h.replace(idLinks, (m) => (byId[m] ? reqLink(m, '') : m)) })}` : changes.highlights.length ? `<h2>${esc(t.highlights)}</h2>
 <ul>${changes.highlights.map(({ req, entry }) => `<li>${md(entry.sections[b.sections.change])} ${reqLink(req.id, '')}</li>`).join('')}</ul>` : ''}
 ${changes.groups.map((g) => `<h2>${esc(g.area)}</h2>
 ${g.items.map(({ req, entry }) => `<h3>${esc(req.title)}</h3>
@@ -516,7 +520,6 @@ ${md(entry.sections[b.sections.change])}
 
   // ------------------------------------------------------------ own pages
 
-  const idLinks = new RegExp(`\\b(${cfg.idPattern})\\b`, 'g');
   for (const page of pages) {
     write(`${slug(page.fm.id)}.html`, layout({
       title: page.fm.title, depth: '', active: `page-${page.fm.id}`,
