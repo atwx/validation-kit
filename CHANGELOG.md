@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.0 – 2026-12-07
+
+- "What has changed": `behaviour.changes.summary` names a Markdown file (relative to the project) written by hand; it replaces the list of highlights under "The most important changes" in the FriendlyBase package and the HTML report. Requirement ids in it are linked.
+
 ## 0.6.0 – 2026-12-07
 
 - Own pages: Markdown files in `paths.pages` (default `pages/`, frontmatter `id` and `title`) become pages of the FriendlyBase package (after "What has changed") and of the HTML report (in the navigation); requirement ids in them are linked. `vkit check` requires id and title.

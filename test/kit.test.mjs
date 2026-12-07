@@ -192,6 +192,25 @@ test('What has changed: entries by area, highlights, section required', async ()
   assert.deepEqual(changeEntries(campus, b, reqs).map((e) => e.fm.ref), ['AC-003']);
 });
 
+test('What has changed: a hand-written summary replaces the highlights', async () => {
+  const cfg = await loadConfig(EXAMPLE);
+  const dir = tmp();
+  fs.writeFileSync(path.join(dir, 'summary.md'), '- **Loans** in one step (LN-002)\n- Unknown id XX-999 stays text\n');
+  cfg.behaviour.changes.summary = path.join(dir, 'summary.md');
+  const model = buildModel(cfg);
+  const fb = tmp();
+  buildFriendlyBase(model, fb);
+  const md = fs.readFileSync(path.join(fb, 'changes.md'), 'utf8');
+  assert.match(md, /^## The most important changes\n\n- \*\*Loans\*\* in one step \(\[\[req-ln-002\|LN-002\]\]\)$/m);
+  assert.match(md, /XX-999 stays text/);
+  assert.doesNotMatch(md, /^- .*reserved the medium/m);
+  const html = tmp();
+  buildHtml(model, html);
+  const page = fs.readFileSync(path.join(html, 'changes.html'), 'utf8');
+  assert.match(page, /<strong>Loans<\/strong>/);
+  assert.match(page, /href="[^"]*ln-002[^"]*"/);
+});
+
 test('Own pages: in the FriendlyBase package and the HTML report, requirement ids linked', async () => {
   const model = buildModel(await loadConfig(EXAMPLE));
   const fb = tmp();

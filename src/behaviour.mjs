@@ -96,5 +96,8 @@ export function changesByArea(cfg, behaviour, areas) {
     items: a.requirements.filter((r) => byRef.has(r.id)).map((r) => ({ req: r, entry: byRef.get(r.id) })),
   })).filter((g) => g.items.length);
   const highlights = groups.flatMap((g) => g.items).filter((x) => x.entry.fm[f.highlight] === true);
-  return { groups, highlights, count: entries.length };
+  // A summary written by hand (Markdown file) replaces the list of highlights
+  const file = cfg.behaviour.changes?.summary;
+  const summary = file ? fs.readFileSync(path.resolve(cfg.root, file), 'utf8').trim() : null;
+  return { groups, highlights, summary, count: entries.length };
 }

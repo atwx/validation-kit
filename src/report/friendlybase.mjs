@@ -434,6 +434,9 @@ ${rows.length ? table([t.section, t.sectionHeader, t.coverageHeader], rows) : ''
 
   // ------------------------------------------------------------ what has changed
 
+  // Requirement ids in hand-written Markdown become links
+  const idLinks = new RegExp(`\\b(${cfg.idPattern})\\b`, 'g');
+
   if (changes) {
     const targetLabel = (e) => behaviour.labels[f.target]?.[e.fm[f.target]] ?? e.fm[f.target];
     const item = ({ req, entry }) => `### ${req.title}
@@ -445,14 +448,13 @@ _${targetLabel(entry)}_ · ${reqLink(req.id)}`;
 # ${t.navChanges}
 
 ${texts.changesIntro ? stripHtml(texts.changesIntro) : t.changesIntro(changes.count)}
-${changes.highlights.length ? `\n## ${t.highlights}\n\n${changes.highlights.map(({ req, entry }) => `- ${String(entry.sections[b.sections.change]).replace(/\s*\n\s*/g, ' ')} (${reqLink(req.id)})`).join('\n')}\n` : ''}
+${changes.summary ? `\n## ${t.highlights}\n\n${changes.summary.replace(idLinks, (m) => (byId[m] ? reqLink(m) : m))}\n` : changes.highlights.length ? `\n## ${t.highlights}\n\n${changes.highlights.map(({ req, entry }) => `- ${String(entry.sections[b.sections.change]).replace(/\s*\n\s*/g, ' ')} (${reqLink(req.id)})`).join('\n')}\n` : ''}
 ${changes.groups.map((g) => `## ${g.area}\n\n${g.items.map(item).join('\n\n')}`).join('\n\n')}
 `);
   }
 
   // ------------------------------------------------------------ own pages
 
-  const idLinks = new RegExp(`\\b(${cfg.idPattern})\\b`, 'g');
   for (const page of pages) {
     write(`${page.fm.id}.md`, { id: page.fm.id, title: page.fm.title }, page.body.replace(idLinks, (m) => (byId[m] ? reqLink(m) : m)));
   }
