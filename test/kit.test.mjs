@@ -232,6 +232,26 @@ test('Own pages: in the FriendlyBase package and the HTML report, requirement id
   assert.match(out, /<tr><td>Reservation<\/td><td><a [^>]*href="requirements\/ln-002\.html"/);
 });
 
+test('Own page with entries: a collection in FriendlyBase, a table in the HTML report', async () => {
+  const model = buildModel(await loadConfig(EXAMPLE));
+  const fb = tmp();
+  buildFriendlyBase(model, fb);
+  const index = fs.readFileSync(path.join(fb, 'feedback', '_index.md'), 'utf8');
+  assert.match(index, /^type: chapter$/m);
+  assert.match(index, /requirements:\n {4}type: relation/);
+  assert.match(fs.readFileSync(path.join(fb, 'feedback', '_views.yml'), 'utf8'), /type: table/);
+  const entry = fs.readFileSync(path.join(fb, 'feedback', 'fb-01.md'), 'utf8');
+  assert.match(entry, /^ {2}- req-ln-002$/m);
+  assert.match(entry, /\[\[req-ln-002\|LN-002\]\]/);
+  assert.match(fs.readFileSync(path.join(fb, '_order.yml'), 'utf8'), /^- feedback$/m);
+  const html = tmp();
+  buildHtml(model, html);
+  const out = fs.readFileSync(path.join(html, 'feedback.html'), 'utf8');
+  assert.match(out, /<th>Kind<\/th>/);
+  assert.match(out, /<td>Correction<\/td>/);
+  assert.match(out, /<strong>Extension blocked while reserved<\/strong>/);
+});
+
 test('German labels', async () => {
   const cfg = resolveConfig(EXAMPLE, { language: 'de' });
   assert.equal(cfg.t.status.untested, 'ungetestet');

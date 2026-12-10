@@ -520,11 +520,27 @@ ${md(entry.sections[b.sections.change])}
 
   // ------------------------------------------------------------ own pages
 
+  const pageMd = (text) => md(text, { link: (h) => h.replace(idLinks, (m) => (byId[m] ? reqLink(m, '') : m)) });
   for (const page of pages) {
-    write(`${slug(page.fm.id)}.html`, layout({
-      title: page.fm.title, depth: '', active: `page-${page.fm.id}`,
-      body: md(page.body, { link: (h) => h.replace(idLinks, (m) => (byId[m] ? reqLink(m, '') : m)) }),
-    }));
+    let body = pageMd(page.body);
+    if (page.collection) {
+      // Page with entries: one row per entry, the entry text in the last column
+      const schema = page.collection.schema;
+      const value = (key, v) => {
+        const def = schema[key];
+        if (def.type === 'requirements') return [].concat(v ?? []).map((r) => (byId[r] ? reqLink(r, '') : esc(r))).join(' ');
+        if (def.type === 'select') {
+          const o = (def.options ?? []).find((x) => (typeof x === 'string' ? x : x.value) === v);
+          return esc(typeof o === 'object' ? o.label ?? o.value : v ?? '');
+        }
+        return esc(v ?? '');
+      };
+      body += `<table class="list"><thead><tr>${Object.entries(schema).map(([k, def]) => `<th>${esc(def.label ?? k)}</th>`).join('')}<th>${esc(page.fm.title)}</th></tr></thead><tbody>`
+        + page.collection.entries.map((e) => `<tr>${Object.keys(schema).map((k) => `<td>${value(k, e.fm[k])}</td>`).join('')}`
+          + `<td><strong>${esc(e.fm.title ?? '')}</strong>${pageMd(e.body)}</td></tr>`).join('')
+        + '</tbody></table>';
+    }
+    write(`${slug(page.fm.id)}.html`, layout({ title: page.fm.title, depth: '', active: `page-${page.fm.id}`, body }));
   }
 
   // ------------------------------------------------------------ domain model
