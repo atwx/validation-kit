@@ -56,6 +56,12 @@ export function buildFriendlyBase(model, outDir = model.cfg.path('friendlybase')
     : `_${t.none}_`);
   const link = (node, label) => `[[${node}|${String(label).replace(/[|\]]/g, ' ')}]]`;
   const reqLink = (id) => link(reqNode(id), id);
+  // Requirement ids in hand-written Markdown as links; in a table row the
+  // separator of a link must be "\|", or it splits the cell
+  const linkIds = (text) => String(text).split('\n').map((line) => line.replace(idLinks, (m) => {
+    if (!byId[m]) return m;
+    return /^\s*\|/.test(line) ? reqLink(m).replace('|', '\\|') : reqLink(m);
+  })).join('\n');
   const quote = (text) => String(text ?? '').split('\n').map((l) => `> ${l}`).join('\n');
   const option = (value, label, color) => ({ value, label, color });
   const flowName = (fl) => (fl.plain ? path.basename(fl.file ?? fl.id) : `${t.flow} ${fl.id}`);
@@ -448,7 +454,7 @@ _${targetLabel(entry)}_ · ${reqLink(req.id)}`;
 # ${t.navChanges}
 
 ${texts.changesIntro ? stripHtml(texts.changesIntro) : t.changesIntro(changes.count)}
-${changes.summary ? `\n## ${t.highlights}\n\n${changes.summary.replace(idLinks, (m) => (byId[m] ? reqLink(m) : m))}\n` : changes.highlights.length ? `\n## ${t.highlights}\n\n${changes.highlights.map(({ req, entry }) => `- ${String(entry.sections[b.sections.change]).replace(/\s*\n\s*/g, ' ')} (${reqLink(req.id)})`).join('\n')}\n` : ''}
+${changes.summary ? `\n## ${t.highlights}\n\n${linkIds(changes.summary)}\n` : changes.highlights.length ? `\n## ${t.highlights}\n\n${changes.highlights.map(({ req, entry }) => `- ${String(entry.sections[b.sections.change]).replace(/\s*\n\s*/g, ' ')} (${reqLink(req.id)})`).join('\n')}\n` : ''}
 ${changes.groups.map((g) => `## ${g.area}\n\n${g.items.map(item).join('\n\n')}`).join('\n\n')}
 `);
   }
@@ -456,7 +462,7 @@ ${changes.groups.map((g) => `## ${g.area}\n\n${g.items.map(item).join('\n\n')}`)
   // ------------------------------------------------------------ own pages
 
   for (const page of pages) {
-    write(`${page.fm.id}.md`, { id: page.fm.id, title: page.fm.title }, page.body.replace(idLinks, (m) => (byId[m] ? reqLink(m) : m)));
+    write(`${page.fm.id}.md`, { id: page.fm.id, title: page.fm.title }, linkIds(page.body));
   }
 
   // ------------------------------------------------------------ traceability

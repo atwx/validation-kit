@@ -65,6 +65,13 @@ export function miniMarkdown(text, { link } = {}) {
     if (h && lines.length === 1) return `<h${h[1].length}>${inline(h[2])}</h${h[1].length}>`;
     if (lines.every((l) => /^- /.test(l))) return `<ul>${lines.map((l) => `<li>${inline(l.slice(2))}</li>`).join('')}</ul>`;
     if (lines.every((l) => /^\d+\. /.test(l))) return `<ol>${lines.map((l) => `<li>${inline(l.replace(/^\d+\. /, ''))}</li>`).join('')}</ol>`;
+    if (lines.length > 1 && lines.every((l) => /^\|.*\|$/.test(l)) && /^\|[\s:|-]+\|$/.test(lines[1])) {
+      // Table: cells split at unescaped "|"
+      const cells = (l) => l.slice(1, -1).split(/(?<!\\)\|/).map((c) => inline(c.trim().replace(/\\\|/g, '|')));
+      const [head, , ...rows] = lines;
+      return `<table><thead><tr>${cells(head).map((c) => `<th>${c}</th>`).join('')}</tr></thead>`
+        + `<tbody>${rows.map((r) => `<tr>${cells(r).map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+    }
     if (lines.every((l) => /^> ?/.test(l))) return `<div class="note">${inline(lines.map((l) => l.replace(/^> ?/, '')).join(' '))}</div>`;
     return `<p>${inline(block.replace(/\n/g, ' '))}</p>`;
   }).join('');

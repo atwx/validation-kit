@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.1 – 2026-12-10
+
+- Own pages and the summary of "What has changed": a requirement id in a table row becomes a link with the separator `\|`, so it no longer splits the cell in FriendlyBase.
+- HTML: the small Markdown of the report knows tables (own pages).
+
 ## 0.7.0 – 2026-12-07
 
 - "What has changed": `behaviour.changes.summary` names a Markdown file (relative to the project) written by hand; it replaces the list of highlights under "The most important changes" in the FriendlyBase package and the HTML report. Requirement ids in it are linked.
