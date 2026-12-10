@@ -11,3 +11,7 @@ After the launch the library wants an **online reservation** for members.
 2. Staff see the reservations of the day.
 
 > Not planned: fines by e-mail.
+
+| Step | Requirement |
+|---|---|
+| Reservation | LN-002 |

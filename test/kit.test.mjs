@@ -218,6 +218,8 @@ test('Own pages: in the FriendlyBase package and the HTML report, requirement id
   const page = fs.readFileSync(path.join(fb, 'next-steps.md'), 'utf8');
   assert.match(page, /^id: next-steps$/m);
   assert.match(page, /\[\[req-ln-002\|LN-002\]\]/);
+  // In a table row the link separator is escaped, or it would split the cell
+  assert.match(page, /^\| Reservation \| \[\[req-ln-002\\\|LN-002\]\] \|$/m);
   assert.match(fs.readFileSync(path.join(fb, '_order.yml'), 'utf8'), /^- next-steps$/m);
   const html = tmp();
   buildHtml(model, html);
@@ -227,6 +229,7 @@ test('Own pages: in the FriendlyBase package and the HTML report, requirement id
   assert.match(out, /<ol><li>Members reserve/);
   assert.match(out, /href="requirements\/ln-002\.html"/);
   assert.match(out, /<div class="note">Not planned/);
+  assert.match(out, /<tr><td>Reservation<\/td><td><a [^>]*href="requirements\/ln-002\.html"/);
 });
 
 test('German labels', async () => {
