@@ -65,8 +65,22 @@ export function validateCollection(coll, { t, root, ids = new Set() }) {
   return errors;
 }
 
-/** Own pages of the report (paths.pages): Markdown files with frontmatter id and title. */
+/**
+ * Own pages of the report (paths.pages): Markdown files with frontmatter id
+ * and title. A directory with _index.md (id, title, schema) is a page with
+ * entries, shown as a table (a collection in FriendlyBase): one Markdown file
+ * per entry, optional _views.yml. A property of type "requirements" holds
+ * requirement ids.
+ */
 export function loadPages(dir) {
   if (!fs.existsSync(dir)) return [];
-  return fs.readdirSync(dir).filter((f) => f.endsWith('.md')).sort().map((f) => readNode(path.join(dir, f)));
+  return fs.readdirSync(dir).sort().flatMap((f) => {
+    const full = path.join(dir, f);
+    if (f.endsWith('.md')) return [readNode(full)];
+    if (!fs.statSync(full).isDirectory() || !fs.existsSync(path.join(full, '_index.md'))) return [];
+    const collection = loadCollection(full);
+    const viewsFile = path.join(full, '_views.yml');
+    const views = fs.existsSync(viewsFile) ? yaml.load(fs.readFileSync(viewsFile, 'utf8')) : null;
+    return [{ ...collection.index, collection, views }];
+  });
 }

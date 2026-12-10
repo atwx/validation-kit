@@ -462,7 +462,28 @@ ${changes.groups.map((g) => `## ${g.area}\n\n${g.items.map(item).join('\n\n')}`)
   // ------------------------------------------------------------ own pages
 
   for (const page of pages) {
-    write(`${page.fm.id}.md`, { id: page.fm.id, title: page.fm.title }, linkIds(page.body));
+    if (!page.collection) {
+      write(`${page.fm.id}.md`, { id: page.fm.id, title: page.fm.title }, linkIds(page.body));
+      continue;
+    }
+    // Page with entries: a collection; properties of type "requirements" become
+    // relations to the requirements
+    const id = page.fm.id;
+    const schema = page.collection.schema;
+    const reqProps = Object.keys(schema).filter((k) => schema[k].type === 'requirements');
+    const fbSchema = Object.fromEntries(Object.entries(schema).map(([k, def]) => [k, def.type === 'requirements'
+      ? { type: 'relation', label: def.label ?? t.requirements, collection: n.requirements, display: 'ref' }
+      : def]));
+    write(`${id}/_index.md`, { id, type: 'chapter', title: page.fm.title, schema: fbSchema }, linkIds(page.body));
+    writeYaml(`${id}/_views.yml`, page.views ?? [
+      { name: page.fm.title, type: 'table', properties: Object.keys(schema), default: true },
+    ]);
+    writeYaml(`${id}/_order.yml`, page.collection.entries.map((e) => e.fm.id));
+    for (const e of page.collection.entries) {
+      const fm = { ...e.fm };
+      for (const k of reqProps) fm[k] = [].concat(fm[k] ?? []).filter((r) => byId[r]).map(reqNode);
+      write(`${id}/${e.fm.id}.md`, fm, linkIds(e.body));
+    }
   }
 
   // ------------------------------------------------------------ traceability

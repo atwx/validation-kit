@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { loadConfig } from './config.mjs';
 import { checkCatalog, loadCatalog, loadSources } from './catalog.mjs';
 import { loadBehaviour, validateBehaviour } from './behaviour.mjs';
-import { loadPages } from './collections.mjs';
+import { loadPages, validateCollection } from './collections.mjs';
 import { checkDomain, domainFit, loadDomain } from './domain.mjs';
 import { junitToRuleTests, writeRuleTests } from './results.mjs';
 import { buildModel } from './model.mjs';
@@ -118,8 +118,18 @@ function check(cfg) {
     const by = behaviour.inventory.entries.reduce((m, e) => ({ ...m, [e.fm[f.target]]: (m[e.fm[f.target]] ?? 0) + 1 }), {});
     console.log(t.behaviourSummary(Object.entries(by).map(([k, v]) => `${v} ${k}`).join(', '), behaviour.questions.entries.length));
   }
+  const reqIds = new Set(catalog.requirements.map((r) => r.id));
   for (const page of loadPages(cfg.path('pages'))) {
     for (const key of ['id', 'title']) if (!page.fm[key]) errors.push(`${path.relative(cfg.root, page.file)}: ${t.checkMissingField(key)}`);
+    if (!page.collection) continue;
+    // Entries of a page with entries: schema, select values, requirement ids
+    errors.push(...validateCollection(page.collection, { t, root: cfg.root }));
+    const reqProps = Object.keys(page.collection.schema).filter((k) => page.collection.schema[k].type === 'requirements');
+    for (const e of page.collection.entries) {
+      for (const k of reqProps) {
+        for (const r of [].concat(e.fm[k] ?? [])) if (!reqIds.has(r)) errors.push(`${path.relative(cfg.root, e.file)}: ${t.checkUnknownRequirement(r)}`);
+      }
+    }
   }
   const domain = loadDomain(cfg);
   const d = checkDomain(cfg, domain, catalog.requirements);

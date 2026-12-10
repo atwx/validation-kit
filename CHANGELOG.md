@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.0 – 2026-12-10
+
+- Own pages with entries: a directory in `paths.pages` with `_index.md` (`id`, `title`, `schema`) and one Markdown file per entry becomes a collection in FriendlyBase (full-width table, filters, optional `_views.yml`) and a table in the HTML report. A property of type `requirements` holds requirement ids (a relation to the requirements in FriendlyBase). `vkit check` checks the entries against the schema and the requirement ids against the catalogue.
+
 ## 0.7.1 – 2026-12-10
 
 - Own pages and the summary of "What has changed": a requirement id in a table row becomes a link with the separator `\|`, so it no longer splits the cell in FriendlyBase.
